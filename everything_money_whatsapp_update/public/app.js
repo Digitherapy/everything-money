@@ -78,6 +78,7 @@ if (form) {
   const submit = document.getElementById("auth-submit");
   const message = document.getElementById("auth-message");
   const password = document.getElementById("password");
+  const membershipChoice = document.getElementById("membership-choice");
   const loginTab = document.getElementById("login-tab");
   const signupTab = document.getElementById("signup-tab");
   let mode = "login";
@@ -95,6 +96,7 @@ if (form) {
       ? "Create a free account to begin your financial learning journey."
       : "Sign in to continue your financial learning journey.";
     submit.textContent = signingUp ? "Create account" : "Log in";
+    membershipChoice.hidden = !signingUp;
     password.autocomplete = signingUp ? "new-password" : "current-password";
     loginTab.classList.toggle("active", !signingUp);
     signupTab.classList.toggle("active", signingUp);
@@ -113,17 +115,26 @@ if (form) {
       const email = document.getElementById("email").value.trim();
       const passwordValue = password.value;
       if (mode === "signup") {
+        const selectedTier = form.querySelector('input[name="membership-tier"]:checked')?.value || "free";
         const { data, error } = await client.auth.signUp({
           email,
           password: passwordValue,
-          options: { emailRedirectTo: window.location.origin + "/welcome.html" }
+          options: {
+            emailRedirectTo: window.location.origin + "/welcome.html",
+            data: { selected_membership_tier: selectedTier }
+          }
         });
         if (error) throw error;
         if (data.session) {
-          setMessage("Your account is ready. Opening your welcome page...", "success");
+          if (selectedTier === "free") {
+            setMessage("Your Free account is ready. Opening your welcome page...", "success");
+          } else {
+            setMessage("Your account has been created with a " + selectedTier + " plan request. Paid access will remain locked until payment is verified.", "success");
+          }
           window.location.assign("/welcome.html");
         } else {
-          setMessage("Your registration has been received. Check your email for the verification link, then return here to log in.", "success");
+          const planNote = selectedTier === "free" ? "Your Free membership will be activated after account verification." : "Your " + selectedTier + " plan request will remain pending until payment is verified.";
+          setMessage("Registration received. " + planNote + " Check your email for the verification link, then log in.", "success");
           setMode("login");
         }
       } else {
