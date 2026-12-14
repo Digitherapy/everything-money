@@ -166,6 +166,7 @@ if (roadmapStatus) {
         return;
       }
       const tier = String(membership.membership_tier || "free").toLowerCase();
+      document.getElementById("free-roadmaps").hidden = false;
       if (tier === "standard" || tier === "premium") {
         document.getElementById("standard-roadmaps").hidden = false;
         roadmapStatus.textContent = "Your " + tier.charAt(0).toUpperCase() + tier.slice(1) +
