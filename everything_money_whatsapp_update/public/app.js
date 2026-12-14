@@ -189,6 +189,56 @@ if (roadmapStatus) {
         return;
       }
       const tier = String(membership.membership_tier || "free").toLowerCase();
+      const upgradePanel = document.getElementById("membership-upgrade-panel");
+      if (upgradePanel) {
+        upgradePanel.hidden = false;
+        upgradePanel.replaceChildren();
+        const heading = document.createElement("strong");
+        heading.textContent = "Your membership: " + tier.charAt(0).toUpperCase() + tier.slice(1);
+        const detail = document.createElement("p");
+        detail.textContent = "You can request a membership upgrade here. Your current access will remain unchanged until payment and membership activation are confirmed.";
+        upgradePanel.append(heading, detail);
+        if (tier === "free" || tier === "standard") {
+          const { data: requests, error: requestError } = await client
+            .from("membership_upgrade_requests")
+            .select("requested_tier, request_status, created_at")
+            .eq("user_id", session.user.id)
+            .eq("request_status", "pending")
+            .order("created_at", { ascending: false })
+            .limit(1);
+          if (requestError) throw requestError;
+          if (requests && requests.length) {
+            const pending = document.createElement("p");
+            pending.textContent = "Your request to join " + requests[0].requested_tier.toUpperCase() + " is pending review. Your current membership remains active.";
+            upgradePanel.append(pending);
+          } else {
+            const targets = tier === "free" ? ["standard", "premium"] : ["premium"];
+            for (const target of targets) {
+              const button = document.createElement("button");
+              button.type = "button";
+              button.className = "button button-green";
+              button.style.marginRight = "0.5rem";
+              button.textContent = "Request " + target.charAt(0).toUpperCase() + target.slice(1);
+              button.addEventListener("click", async () => {
+                button.disabled = true;
+                button.textContent = "Submitting...";
+                const { error: upgradeError } = await client.rpc("request_membership_upgrade", { requested_tier: target });
+                if (upgradeError) {
+                  detail.textContent = upgradeError.message || "Your request could not be submitted. Please try again.";
+                  button.disabled = false;
+                  button.textContent = "Request " + target.charAt(0).toUpperCase() + target.slice(1);
+                  return;
+                }
+                detail.textContent = "Your " + target.toUpperCase() + " upgrade request has been submitted. Your current membership remains active while payment and activation are reviewed.";
+                for (const control of upgradePanel.querySelectorAll("button")) control.disabled = true;
+              });
+              upgradePanel.append(button);
+            }
+          }
+        } else {
+          detail.textContent = "Your Premium membership is the highest available tier.";
+        }
+      }
       document.getElementById("free-roadmaps").hidden = false;
       if (tier === "standard" || tier === "premium") {
         document.getElementById("standard-roadmaps").hidden = false;
