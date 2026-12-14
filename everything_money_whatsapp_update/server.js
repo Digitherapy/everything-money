@@ -11,6 +11,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 app.use(helmet());
 app.use(express.json());
+
+// Lightweight health endpoint for Render deployment checks.
+app.get("/health", (req, res) => {
+  res.status(200).json({ status: "ok" });
+});
+
 app.use(express.static(path.join(__dirname, "public")));
 app.use(session({
   name: "em.sid",
@@ -62,4 +68,4 @@ app.get("/membership/:tier", (req, res) => {
 });
 
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`Everything Money server listening on ${port}`));
+app.listen(port, "0.0.0.0", () => console.log(`Everything Money server listening on 0.0.0.0:${port}`));
