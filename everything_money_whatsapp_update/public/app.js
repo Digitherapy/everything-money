@@ -141,3 +141,41 @@ if (form) {
 
   getSupabase().catch((error) => setMessage(error.message, "error"));
 }
+
+
+// Member welcome page: show roadmap collections according to the signed-in member's tier.
+const roadmapStatus = document.getElementById("roadmap-access-status");
+if (roadmapStatus) {
+  (async () => {
+    try {
+      const client = await getSupabase();
+      const { data: { session } } = await client.auth.getSession();
+      if (!session) {
+        roadmapStatus.textContent = "Please log in to view the roadmaps available to your membership.";
+        return;
+      }
+      const { data: membership, error } = await client
+        .from("memberships")
+        .select("membership_tier, membership_status, expiry_date")
+        .eq("user_id", session.user.id)
+        .maybeSingle();
+      if (error) throw error;
+      if (!membership || membership.membership_status !== "active" ||
+          (membership.expiry_date && new Date(membership.expiry_date) < new Date())) {
+        roadmapStatus.textContent = "Your membership is not currently active. Please contact Everything Money support for assistance.";
+        return;
+      }
+      const tier = String(membership.membership_tier || "free").toLowerCase();
+      if (tier === "standard" || tier === "premium") {
+        document.getElementById("standard-roadmaps").hidden = false;
+        roadmapStatus.textContent = "Your " + tier.charAt(0).toUpperCase() + tier.slice(1) +
+          " membership is active. You can access the Free and Standard roadmaps below.";
+      } else {
+        roadmapStatus.textContent = "Your Free membership is active. The Free roadmaps are available below; Standard roadmaps are reserved for Standard and Premium members.";
+      }
+    } catch (error) {
+      console.error("Could not load roadmap access:", error);
+      roadmapStatus.textContent = "We could not verify your membership just now. Please refresh the page or try again later.";
+    }
+  })();
+}
