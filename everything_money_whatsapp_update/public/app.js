@@ -249,7 +249,7 @@ if (roadmapStatus) {
       }
     } catch (error) {
       console.error("Could not load roadmap access:", error);
-      roadmapStatus.textContent = "We could not verify your membership just now. Please refresh the page or try again later.";
+      roadmapStatus.textContent = "Membership check error: " + (error.message || "Unknown error. Please try again.");
     }
   })();
 }
