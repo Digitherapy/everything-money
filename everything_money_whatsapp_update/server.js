@@ -4,6 +4,7 @@ import session from "express-session";
 import helmet from "helmet";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readFile } from "node:fs/promises";
 
 const app = express();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -42,6 +43,47 @@ app.use(session({
   saveUninitialized: false,
   cookie: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: 60 * 60 * 1000 }
 }));
+
+
+// Serve Free learning content only after validating the Supabase session and membership.
+app.get("/api/roadmaps/personal-budgeting", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const authorization = req.get("authorization") || "";
+  const token = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  const supabaseUrl = (process.env.SUPABASE_URL || "").replace(/\/$/, "");
+  const anonKey = process.env.SUPABASE_ANON_KEY || "";
+  if (!token) return res.status(401).json({ error: "Please log in to access this roadmap." });
+  if (!supabaseUrl || !anonKey) return res.status(503).json({ error: "Member access is not configured." });
+
+  try {
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${token}` }
+    });
+    if (!authResponse.ok) return res.status(401).json({ error: "Your sign-in session is invalid. Please log in again." });
+    const user = await authResponse.json();
+
+    const query = new URLSearchParams({
+      select: "membership_tier,membership_status,expiry_date",
+      user_id: `eq.${user.id}`
+    });
+    const membershipResponse = await fetch(`${supabaseUrl}/rest/v1/memberships?${query}`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${token}` }
+    });
+    if (!membershipResponse.ok) return res.status(403).json({ error: "We could not verify your membership." });
+    const memberships = await membershipResponse.json();
+    const membership = memberships[0];
+    if (!membership || membership.membership_status !== "active" ||
+        (membership.expiry_date && new Date(membership.expiry_date) < new Date())) {
+      return res.status(403).json({ error: "An active membership is required to view this roadmap." });
+    }
+
+    const html = await readFile(path.join(__dirname, "roadmaps", "personal-budgeting.html"), "utf8");
+    return res.json({ html });
+  } catch (error) {
+    console.error("Personal Budgeting roadmap access error:", error);
+    return res.status(500).json({ error: "The lesson could not be loaded. Please try again." });
+  }
+});
 
 // Paid community routes remain unavailable until server-side authentication and
 // verified membership entitlements are connected. Do not trust browser-supplied tiers.
