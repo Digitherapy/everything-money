@@ -46,7 +46,7 @@ if (headerActions) {
               window.alert("Could not log out: " + error.message);
               return;
             }
-            window.location.reload();
+            window.location.assign("/");
           });
           headerActions.append(dashboard, logout);
         } else {
@@ -146,6 +146,18 @@ if (form) {
 // Member welcome page: show roadmap collections according to the signed-in member's tier.
 const roadmapStatus = document.getElementById("roadmap-access-status");
 if (roadmapStatus) {
+  const freeRoadmaps = document.getElementById("free-roadmaps");
+  const standardRoadmaps = document.getElementById("standard-roadmaps");
+  const hideRoadmaps = () => {
+    if (freeRoadmaps) freeRoadmaps.hidden = true;
+    if (standardRoadmaps) standardRoadmaps.hidden = true;
+    roadmapStatus.textContent = "Please log in to view the roadmaps available to your membership.";
+  };
+  getSupabase().then((client) => {
+    client.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") hideRoadmaps();
+    });
+  }).catch(() => {});
   (async () => {
     try {
       const client = await getSupabase();
