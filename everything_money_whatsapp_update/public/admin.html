@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Dashboard | Everything Money</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.admin-wrap{max-width:1200px;margin:0 auto;padding:42px 5vw}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}.admin-card{background:#fff;border:1px solid #e3eaf0;border-radius:14px;padding:22px;min-width:0}.admin-card h2{font-size:21px;margin:0 0 16px}.admin-field{display:grid;gap:6px;margin:12px 0}.admin-field label{font-size:13px;font-weight:700;color:#38546b}.admin-field input,.admin-field textarea{width:100%;padding:11px;border:1px solid #ccd8e0;border-radius:8px;font:inherit}.admin-field input[type=color]{height:46px;padding:4px}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.admin-table-wrap{overflow-x:auto}.admin-table{width:100%;border-collapse:collapse;font-size:13px}.admin-table th,.admin-table td{text-align:left;padding:10px;border-bottom:1px solid #e3eaf0;white-space:nowrap}.admin-table th{background:#f5f8fa}.admin-item{border:1px solid #e3eaf0;border-radius:10px;padding:14px;margin:10px 0}.admin-item p{margin:5px 0;color:#62798b;font-size:13px}.admin-message{padding:12px;border-radius:8px;background:#f2f6f8;color:#38546b;margin:14px 0}.admin-message.error{background:#fff0ef;color:#a4261d}.admin-message.success{background:#eaf5f0;color:#12633f}.admin-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.admin-tabs button{border:1px solid #ccd8e0;background:white;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}.admin-tabs button.active{background:#102b46;color:white;border-color:#102b46}.admin-panel[hidden]{display:none!important}.admin-muted{color:#62798b;font-size:13px}.admin-danger{background:#fff;color:#a4261d;border-color:#e7b7b3}.admin-pill{display:inline-block;background:#edf4f1;color:#176344;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:700}
+@media(max-width:760px){.admin-grid{grid-template-columns:1fr}.admin-wrap{padding:28px 18px}.admin-top h1{font-size:30px}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="/"><span class="brand-mark">EM</span><span>EVERYTHING MONEY</span></a>
+<div class="header-actions"><a class="button button-outline" href="/welcome.html">Member Dashboard</a><button class="button" id="admin-logout" type="button">Log out</button></div>
+</header>
+<main class="admin-wrap">
+<div class="admin-top"><div><p class="eyebrow">PRIVATE ADMINISTRATION</p><h1 style="margin:0">Admin Dashboard</h1><p class="admin-muted">Manage memberships, pricing, appearance and website announcements.</p></div><span class="admin-pill">Administrator area</span></div>
+<div id="admin-message" class="admin-message" role="status">Verifying administrator access...</div>
+<div id="admin-content" hidden>
+<nav class="admin-tabs" aria-label="Admin sections">
+<button type="button" class="active" data-panel="requests">Upgrade requests</button>
+<button type="button" data-panel="members">Members</button>
+<button type="button" data-panel="pricing">Membership pricing</button>
+<button type="button" data-panel="appearance">Website appearance</button>
+<button type="button" data-panel="announcement">Announcement</button>
+</nav>
+<section class="admin-panel" id="panel-requests"><div class="admin-card"><h2>Pending upgrade requests</h2><p class="admin-muted">Verify payment independently before approving a request. Approval activates the requested membership for one year.</p><div id="admin-requests"></div></div></section>
+<section class="admin-panel" id="panel-members" hidden><div class="admin-card"><h2>Registered members</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Membership</th><th>Status</th><th>Joined</th></tr></thead><tbody id="admin-members"></tbody></table></div></div></section>
+<section class="admin-panel" id="panel-pricing" hidden><div class="admin-grid">
+<div class="admin-card"><h2>Standard membership</h2><div class="admin-field"><label for="standard-price">Annual price (₦)</label><input id="standard-price" type="number" min="0" step="100"></div><button class="button button-green" id="save-standard" type="button">Save Standard price</button></div>
+<div class="admin-card"><h2>Premium membership</h2><div class="admin-field"><label for="premium-price">Annual price (₦)</label><input id="premium-price" type="number" min="0" step="100" placeholder="Set when ready"></div><button class="button button-green" id="save-premium" type="button">Save Premium price</button><p class="admin-muted">Leave blank if the Premium price has not yet been announced.</p></div>
+</div></section>
+<section class="admin-panel" id="panel-appearance" hidden><div class="admin-card"><h2>Website colours</h2><div class="admin-grid">
+<div class="admin-field"><label for="colour-primary">Primary colour</label><input id="colour-primary" type="color"></div>
+<div class="admin-field"><label for="colour-secondary">Secondary colour</label><input id="colour-secondary" type="color"></div>
+<div class="admin-field"><label for="colour-accent">Accent colour</label><input id="colour-accent" type="color"></div>
+</div><button class="button button-green" id="save-appearance" type="button">Save website colours</button><p class="admin-muted">This saves the brand colour settings. Applying them across every page is the next integration step.</p></div></section>
+<section class="admin-panel" id="panel-announcement" hidden><div class="admin-card"><h2>Website announcement</h2><div class="admin-field"><label for="announcement-text">Announcement message</label><textarea id="announcement-text" rows="4"></textarea></div><label><input type="checkbox" id="announcement-visible"> Show announcement</label><div class="admin-actions"><button class="button button-green" id="save-announcement" type="button">Save announcement</button></div></div></section>
+</div>
+</main>
+<footer><a class="brand" href="/"><span class="brand-mark">EM</span><span>EVERYTHING MONEY</span></a><p>Understand Money. Make Informed Decisions.</p><small>© <span id="year"></span> Everything Money.</small></footer>
+<script type="module" src="/admin.js"></script>
+</body></html>
