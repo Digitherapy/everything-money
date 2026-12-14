@@ -12,8 +12,8 @@ app.use(helmet({
   contentSecurityPolicy: {
     directives: {
       ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-      scriptSrc: ["'self'", "https://esm.sh"],
-      connectSrc: ["'self'", "https://*.supabase.co", "https://esm.sh"]
+      "script-src": ["'self'", "https://esm.sh"],
+      "connect-src": ["'self'", "https://*.supabase.co", "https://esm.sh"]
     }
   }
 }));
