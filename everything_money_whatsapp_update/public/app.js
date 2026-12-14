@@ -192,3 +192,35 @@ if (roadmapStatus) {
     }
   })();
 }
+
+
+// Load protected lesson content from the server after membership verification.
+const roadmapContent = document.getElementById("roadmap-content");
+const lessonStatus = document.getElementById("roadmap-status");
+if (roadmapContent && lessonStatus) {
+  (async () => {
+    try {
+      const client = await getSupabase();
+      const { data: { session } } = await client.auth.getSession();
+      if (!session) {
+        lessonStatus.textContent = "Please log in with your Everything Money account to access this lesson.";
+        const link = document.createElement("a");
+        link.className = "button";
+        link.href = "/login.html";
+        link.textContent = "Log in";
+        lessonStatus.append(" ", link);
+        return;
+      }
+      const response = await fetch("/api/roadmaps/personal-budgeting", {
+        headers: { Authorization: "Bearer " + session.access_token },
+        cache: "no-store"
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Access could not be verified.");
+      roadmapContent.innerHTML = result.html;
+      lessonStatus.remove();
+    } catch (error) {
+      lessonStatus.textContent = error.message || "The lesson could not be loaded. Please try again.";
+    }
+  })();
+}
