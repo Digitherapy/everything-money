@@ -26,6 +26,7 @@
 <button type="button" data-panel="pricing">Membership pricing</button>
 <button type="button" data-panel="appearance">Website appearance</button>
 <button type="button" data-panel="announcement">Announcement</button>
+<button type="button" data-panel="learning">Learning materials</button>
 </nav>
 <section class="admin-panel" id="panel-requests"><div class="admin-card"><h2>Pending upgrade requests</h2><p class="admin-muted">Verify payment independently before approving a request. Approval activates the requested membership for one year.</p><div id="admin-requests"></div></div></section>
 <section class="admin-panel" id="panel-members" hidden><div class="admin-card"><h2>Registered members</h2><div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Email</th><th>Membership</th><th>Status</th><th>Joined</th></tr></thead><tbody id="admin-members"></tbody></table></div></div></section>
@@ -39,6 +40,24 @@
 <div class="admin-field"><label for="colour-accent">Accent colour</label><input id="colour-accent" type="color"></div>
 </div><button class="button button-green" id="save-appearance" type="button">Save website colours</button><p class="admin-muted">This saves the brand colour settings. Applying them across every page is the next integration step.</p></div></section>
 <section class="admin-panel" id="panel-announcement" hidden><div class="admin-card"><h2>Website announcement</h2><div class="admin-field"><label for="announcement-text">Announcement message</label><textarea id="announcement-text" rows="4"></textarea></div><label><input type="checkbox" id="announcement-visible"> Show announcement</label><div class="admin-actions"><button class="button button-green" id="save-announcement" type="button">Save announcement</button></div></div></section>
+
+<section class="admin-panel" id="panel-learning" hidden>
+<div class="admin-grid">
+<div class="admin-card">
+<h2 id="material-form-heading">Add learning material</h2>
+<input id="material-id" type="hidden">
+<div class="admin-field"><label for="material-title">Title</label><input id="material-title" type="text" maxlength="180" required></div>
+<div class="admin-field"><label for="material-description">Short description</label><textarea id="material-description" rows="2"></textarea></div>
+<div class="admin-field"><label for="material-category">Category</label><input id="material-category" type="text" value="General"></div>
+<div class="admin-field"><label for="material-tier">Membership access</label><select id="material-tier"><option value="free">Free</option><option value="standard">Standard</option><option value="premium">Premium</option></select></div>
+<div class="admin-field"><label for="material-content">Learning content</label><textarea id="material-content" rows="10" placeholder="Write the lesson or learning material here..."></textarea></div>
+<label><input type="checkbox" id="material-published"> Publish this material</label>
+<div class="admin-actions"><button class="button button-green" id="save-material" type="button">Save material</button><button class="button button-outline" id="cancel-material" type="button">Clear form</button></div>
+<p class="admin-muted">Only published materials are visible to eligible members. Access is checked by the database.</p>
+</div>
+<div class="admin-card"><h2>Saved learning materials</h2><div id="learning-material-list"></div></div>
+</div>
+</section>
 </div>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">EM</span><span>EVERYTHING MONEY</span></a><p>Understand Money. Make Informed Decisions.</p><small>© <span id="year"></span> Everything Money.</small></footer>
