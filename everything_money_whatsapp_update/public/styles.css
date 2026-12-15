@@ -2,3 +2,21 @@
 .auth-tabs{display:flex;gap:8px;margin:24px 0 20px;border-bottom:1px solid #e3eaf0}.auth-tab{background:transparent;border:0;padding:11px 15px;color:#62798b;font:inherit;font-weight:700;cursor:pointer;border-bottom:3px solid transparent}.auth-tab.active{color:#16835d;border-bottom-color:#16835d}.login-panel form{display:grid;gap:9px}.login-panel label{font-size:13px;font-weight:700;color:#38546b;margin-top:8px}.login-panel input{width:100%;padding:13px 14px;border:1px solid #ccd8e0;border-radius:8px;font:inherit;color:#152b40}.login-panel input:focus{outline:2px solid #16835d;outline-offset:1px}.auth-submit{width:100%;margin-top:15px;cursor:pointer}.auth-submit:disabled{opacity:.65;cursor:wait}.auth-message{min-height:24px;font-size:13px;color:#62798b}.auth-message.error{color:#b42318}.auth-message.success{color:#16835d}.auth-small{font-size:12px;color:#75899a}
 
 .lesson-page{max-width:980px;margin:0 auto}.lesson-page>h1{font-size:clamp(34px,5vw,52px);line-height:1.1;letter-spacing:-.04em;margin:10px 0 16px;color:#102b46}.lesson-page h2{font-size:clamp(24px,3vw,32px);margin:38px 0 18px}.lesson-list{display:grid;gap:16px;margin:22px 0}.lesson-step h3{margin:4px 0 10px}.lesson-step p{color:#526b7e}.table-scroll{overflow-x:auto}.budget-table{width:100%;border-collapse:collapse;margin:18px 0;font-size:14px}.budget-table th,.budget-table td{padding:11px 13px;border-bottom:1px solid #e3eaf0;text-align:left}.budget-table th{background:#f2f6f8;color:#17334d}.budget-table td:last-child,.budget-table th:last-child{text-align:right;white-space:nowrap}.worksheet{margin-top:30px;background:#f8fafb}.worksheet-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.worksheet-grid label{display:grid;gap:6px;font-size:13px;font-weight:700;color:#38546b}.worksheet-grid input{width:100%;padding:12px;border:1px solid #ccd8e0;border-radius:8px;font:inherit}.worksheet-grid input:focus{outline:2px solid #16835d;outline-offset:1px}@media(max-width:600px){.worksheet-grid{grid-template-columns:1fr}.budget-table{font-size:12px}.budget-table th,.budget-table td{padding:9px 8px}}
+
+
+/* Admin-managed brand colours and public announcement banner. */
+:root{--em-primary:#102b46;--em-secondary:#16835d;--em-accent:#e4c36c}
+.brand{color:var(--em-primary)}
+.brand-mark{background:var(--em-primary)}
+.button{background:var(--em-primary);border-color:var(--em-primary)}
+.button-outline{background:#fff;color:var(--em-primary)}
+.button-green{background:var(--em-secondary);border-color:var(--em-secondary)}
+.eyebrow,.hero h1 span,.symbol,.tag{color:var(--em-secondary)}
+.featured{border-color:var(--em-secondary)}
+.member-welcome{background:linear-gradient(135deg,var(--em-primary),#173d55)}
+.welcome-profile .role{color:var(--em-accent)}
+.welcome-quote{color:var(--em-accent)}
+blockquote{border-left-color:var(--em-accent)}
+footer{background:var(--em-primary)}
+.announcement-bar{padding:12px 8vw;background:var(--em-primary);color:#fff;text-align:center;font-weight:700;font-size:14px}
+@media(max-width:760px){.announcement-bar{padding:11px 20px;font-size:13px}}
