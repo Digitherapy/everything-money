@@ -19,6 +19,54 @@ async function getSupabase() {
   return supabaseClientPromise;
 }
 
+// Public homepage settings: load the safe, read-only settings exposed by Supabase.
+if (document.querySelector(".hero") && document.getElementById("communities")) {
+  (async () => {
+    try {
+      const client = await getSupabase();
+      const { data: settings, error } = await client.rpc("get_public_site_settings");
+      if (error) throw error;
+      if (!settings || typeof settings !== "object") return;
+
+      const appearance = settings.appearance || {};
+      if (appearance.primary) document.documentElement.style.setProperty("--em-primary", appearance.primary);
+      if (appearance.secondary) document.documentElement.style.setProperty("--em-secondary", appearance.secondary);
+      if (appearance.accent) document.documentElement.style.setProperty("--em-accent", appearance.accent);
+
+      const formatNaira = (amount) => new Intl.NumberFormat("en-NG", {
+        style: "currency", currency: "NGN", maximumFractionDigits: 0
+      }).format(Number(amount));
+
+      const standardPrice = document.querySelector("#communities .plan:nth-child(2) .price");
+      if (standardPrice && settings.standard_price) {
+        standardPrice.replaceChildren(document.createTextNode(formatNaira(settings.standard_price.amount)));
+        const period = document.createElement("small");
+        period.textContent = " / " + (settings.standard_price.period || "year");
+        standardPrice.append(period);
+      }
+
+      const premiumPrice = document.querySelector("#communities .plan:nth-child(3) .price");
+      if (premiumPrice && settings.premium_price) {
+        const amount = settings.premium_price.amount;
+        premiumPrice.textContent = amount === null || amount === undefined || amount === ""
+          ? "Price to be announced"
+          : formatNaira(amount) + " / " + (settings.premium_price.period || "year");
+      }
+
+      const announcement = settings.announcement || {};
+      if (announcement.visible && announcement.message) {
+        const bar = document.createElement("div");
+        bar.className = "announcement-bar";
+        bar.textContent = announcement.message;
+        const main = document.querySelector("main");
+        if (main) main.before(bar);
+      }
+    } catch (error) {
+      console.error("Could not load public website settings:", error);
+    }
+  })();
+}
+
 // Homepage: show account actions that match the current Supabase session.
 const headerActions = document.querySelector(".header-actions");
 if (headerActions) {
