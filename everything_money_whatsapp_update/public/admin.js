@@ -136,6 +136,110 @@ document.querySelectorAll(".admin-tabs button").forEach(button => {
   });
 });
 
+
+let editingMaterialId = null;
+
+function clearMaterialForm() {
+  editingMaterialId = null;
+  document.getElementById("material-form-heading").textContent = "Add learning material";
+  document.getElementById("material-title").value = "";
+  document.getElementById("material-description").value = "";
+  document.getElementById("material-category").value = "General";
+  document.getElementById("material-tier").value = "free";
+  document.getElementById("material-content").value = "";
+  document.getElementById("material-published").checked = false;
+}
+async function loadLearningMaterials() {
+  const root = document.getElementById("learning-material-list");
+  root.textContent = "Loading learning materials...";
+  const { data, error } = await client
+    .from("learning_materials")
+    .select("id,title,description,category,access_tier,is_published,updated_at")
+    .order("updated_at", { ascending: false });
+  if (error) throw error;
+  root.replaceChildren();
+  if (!data || !data.length) {
+    root.textContent = "No learning materials have been added yet.";
+    return;
+  }
+  for (const material of data) {
+    const item = document.createElement("article");
+    item.className = "admin-item";
+    const heading = document.createElement("strong");
+    heading.textContent = material.title;
+    const detail = document.createElement("p");
+    detail.textContent = (material.category || "General") + " · " +
+      String(material.access_tier).toUpperCase() + " · " +
+      (material.is_published ? "Published" : "Draft");
+    const description = document.createElement("p");
+    description.textContent = material.description || "No description";
+    const actions = document.createElement("div");
+    actions.className = "admin-actions";
+    const edit = document.createElement("button");
+    edit.type = "button";
+    edit.className = "button button-outline";
+    edit.textContent = "Edit";
+    edit.addEventListener("click", async () => {
+      const { data: full, error: readError } = await client
+        .from("learning_materials").select("*").eq("id", material.id).single();
+      if (readError) return showMessage(readError.message, "error");
+      editingMaterialId = full.id;
+      document.getElementById("material-form-heading").textContent = "Edit learning material";
+      document.getElementById("material-title").value = full.title || "";
+      document.getElementById("material-description").value = full.description || "";
+      document.getElementById("material-category").value = full.category || "General";
+      document.getElementById("material-tier").value = full.access_tier || "free";
+      document.getElementById("material-content").value = full.content || "";
+      document.getElementById("material-published").checked = !!full.is_published;
+      document.getElementById("material-title").focus();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "button admin-danger";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", async () => {
+      if (!window.confirm("Permanently delete this learning material?")) return;
+      const { error: deleteError } = await client.from("learning_materials").delete().eq("id", material.id);
+      if (deleteError) return showMessage(deleteError.message, "error");
+      showMessage("Learning material deleted.", "success");
+      if (editingMaterialId === material.id) clearMaterialForm();
+      await loadLearningMaterials();
+    });
+    actions.append(edit, remove);
+    item.append(heading, detail, description, actions);
+    root.append(item);
+  }
+}
+document.getElementById("save-material").addEventListener("click", async () => {
+  const title = document.getElementById("material-title").value.trim();
+  if (!title) return showMessage("Enter a title for this learning material.", "error");
+  const payload = {
+    title,
+    description: document.getElementById("material-description").value.trim(),
+    category: document.getElementById("material-category").value.trim() || "General",
+    access_tier: document.getElementById("material-tier").value,
+    content: document.getElementById("material-content").value,
+    is_published: document.getElementById("material-published").checked,
+    updated_at: new Date().toISOString()
+  };
+  try {
+    let result;
+    if (editingMaterialId) {
+      result = await client.from("learning_materials").update(payload).eq("id", editingMaterialId);
+    } else {
+      payload.created_by = (await client.auth.getUser()).data.user?.id;
+      result = await client.from("learning_materials").insert(payload);
+    }
+    if (result.error) throw result.error;
+    showMessage("Learning material saved.", "success");
+    clearMaterialForm();
+    await loadLearningMaterials();
+  } catch (error) {
+    showMessage(error.message || "Could not save learning material.", "error");
+  }
+});
+document.getElementById("cancel-material").addEventListener("click", clearMaterialForm);
+
 document.getElementById("save-standard").addEventListener("click", async () => {
   const amount = Number(document.getElementById("standard-price").value);
   if (!Number.isFinite(amount) || amount < 0) return showMessage("Enter a valid Standard price.", "error");
@@ -192,6 +296,7 @@ document.getElementById("admin-logout").addEventListener("click", async () => {
       return;
     }
     await loadDashboard();
+    await loadLearningMaterials();
     content.hidden = false;
     showMessage("Administrator access verified. Dashboard data loaded.", "success");
     client.auth.onAuthStateChange((_event, nextSession) => {
